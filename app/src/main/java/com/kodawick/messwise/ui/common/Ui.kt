@@ -299,6 +299,7 @@ fun AppScreen(
             floatingActionButton = floating,
             bottomBar = bottomBar,
             containerColor = Color.Transparent,
+            contentColor = Brand.Text,
             content = content,
         )
     }

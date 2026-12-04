@@ -156,7 +156,7 @@ fun LoginScreen(activity: MainActivity, onSignedIn: (needsName: Boolean) -> Unit
     }
 
     NightBackground(glow = 0.24f) {
-    Scaffold(snackbarHost = { SnackbarHost(snack) }, containerColor = Color.Transparent) { pad ->
+    Scaffold(snackbarHost = { SnackbarHost(snack) }, containerColor = Color.Transparent, contentColor = Brand.Text) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).imePadding().padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(28.dp))

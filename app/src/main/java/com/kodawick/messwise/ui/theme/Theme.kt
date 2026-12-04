@@ -1,6 +1,7 @@
 package com.kodawick.messwise.ui.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -164,7 +165,8 @@ private val AppShapes = Shapes(
 fun MesswiseTheme(themePref: String = "dark", content: @Composable () -> Unit) {
     // True exactly when the Urdu texts are on screen (values-ur), whether Urdu was chosen in the app or on the phone.
     val urdu = booleanResource(R.bool.urdu_ui)
-    CompositionLocalProvider(LocalStatus provides NightStatus) {
+    // Light text by default everywhere, so text without its own colour never falls back to black on navy.
+    CompositionLocalProvider(LocalStatus provides NightStatus, LocalContentColor provides Brand.Text) {
         MaterialTheme(
             colorScheme = Night,
             typography = if (urdu) UrduTypography else EnglishTypography,
