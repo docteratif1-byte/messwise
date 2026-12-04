@@ -55,3 +55,29 @@ class XlsxTest {
         assertEquals("Sara & Co", rows[2][0])
     }
 }
+
+class RaastQrTest {
+    @Test fun crcMatchesTheStandardCheckValue() {
+        // CRC-16/CCITT-FALSE check value for "123456789".
+        assertEquals("29B1", RaastQr.crc16("123456789"))
+    }
+
+    @Test fun ibanCheckDigits() {
+        assertTrue(RaastQr.ibanOk("PK36SCBL0000001123456702"))
+        assertTrue(RaastQr.ibanOk("pk36 scbl 0000 0011 2345 6702"))
+        assertEquals(false, RaastQr.ibanOk("PK36SCBL0000001123456703"))
+        assertEquals(false, RaastQr.ibanOk("GB82WEST12345698765432"))
+    }
+
+    @Test fun p2pLayoutLikeBankApps() {
+        val q = RaastQr.p2p("PK36 SCBL 0000 0011 2345 6702")
+        assertEquals("000202010211020200" + "0424PK36SCBL0000001123456702" + "1004", q.dropLast(4))
+        assertEquals(RaastQr.crc16(q.dropLast(4)), q.takeLast(4))
+    }
+
+    @Test fun mobileNumbers() {
+        assertEquals("03001234567", RaastQr.mobile("+92 300 1234567"))
+        assertEquals("03001234567", RaastQr.mobile("0300-1234567"))
+        assertNull(RaastQr.mobile("12345"))
+    }
+}

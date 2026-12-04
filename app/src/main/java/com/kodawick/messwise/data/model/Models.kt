@@ -268,3 +268,11 @@ data class Personal(
     val month: String = "", val budgetPaisa: Long? = null, val items: List<PersonalItem> = emptyList(),
     val byCategory: List<CategoryTotal> = emptyList(), val personalTotalPaisa: Long = 0, val mess: List<MessCharge> = emptyList(),
 )
+
+/** Where members pay (set by the Canteen Manager): a bank account by IBAN (also for Raast), Easypaisa or JazzCash. */
+@Serializable
+data class PayAccount(val id: String, val kind: String = "bank", val title: String = "", val bank: String = "",
+                      val iban: String? = null, val number: String? = null)
+
+@Serializable
+data class PayAccounts(val items: List<PayAccount> = emptyList(), val canEdit: Boolean = false)

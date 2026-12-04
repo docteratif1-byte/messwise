@@ -16,6 +16,10 @@ open_app() {  # $1 = file name
   adb shell am start -W -n $PKG/com.kodawick.messwise.FontCheckActivity
   sleep 8
   adb exec-out screencap -p > "screens/$1-home-sample.png"
+  # Sample Pay bill screen (same activity, "pay" sample).
+  adb shell am start -W -n $PKG/com.kodawick.messwise.FontCheckActivity --es sample pay
+  sleep 8
+  adb exec-out screencap -p > "screens/$1-pay-sample.png"
 }
 # 1. Urdu chosen inside the app (per-app language, as in the app's Settings).
 adb shell cmd locale set-app-locales $PKG --user 0 --locales ur

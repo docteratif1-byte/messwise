@@ -1,5 +1,9 @@
 package com.kodawick.messwise
 
+import com.kodawick.messwise.ui.common.AmountField
+import com.kodawick.messwise.data.model.PayAccount
+import com.kodawick.messwise.ui.bills.PayAppButton
+import com.kodawick.messwise.ui.bills.PayAccountCard
 import com.kodawick.messwise.ui.common.ChoiceRow
 import com.kodawick.messwise.ui.common.TabItem
 import com.kodawick.messwise.ui.common.FloatingTabBar
@@ -51,7 +55,8 @@ import com.kodawick.messwise.ui.theme.MesswiseTheme
 class FontCheckActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MesswiseTheme { FontCheck() } }
+        val sample = intent.getStringExtra("sample")
+        setContent { MesswiseTheme { if (sample == "pay") PaySample() else FontCheck() } }
     }
 }
 
@@ -118,6 +123,25 @@ private fun FontCheck() {
                 InfoRow(stringResource(R.string.so_far_total), money(1015286), strong = true)
                 Hint(stringResource(R.string.estimate_note))
             }
+        }
+    }
+}
+
+/** Test build only: the Pay bill screen with sample accounts, to check its layout on the emulator. */
+@androidx.compose.runtime.Composable
+private fun PaySample() {
+    AppScreen(stringResource(R.string.pay_bill), onBack = {}) { pad ->
+        ScrollColumn(pad) {
+            SectionCard {
+                Text(stringResource(R.string.month_bill_title, "Nov 2026"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                InfoRow(stringResource(R.string.left_to_settle), money(948000), strong = true)
+            }
+            Text(stringResource(R.string.step_pay), style = MaterialTheme.typography.titleLarge)
+            AmountField("9,480", {}, stringResource(R.string.amount_to_pay))
+            PayAccountCard(PayAccount("1", "bank", "Dr Jason", "Meezan Bank", "PK36SCBL0000001123456702", "03001234567"), onQr = {}, onCopyAndOpen = {})
+            PayAccountCard(PayAccount("2", "easypaisa", "Dr Jason", number = "03001234567"), onCopyAndOpen = {})
+            PayAppButton(onOpen = {}, onChange = {})
+            Text(stringResource(R.string.step_receipt), style = MaterialTheme.typography.titleLarge)
         }
     }
 }

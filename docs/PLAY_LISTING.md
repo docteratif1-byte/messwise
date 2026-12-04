@@ -30,6 +30,7 @@ Made by KodaWick.
 
 ## Data safety (answers)
 - Collects (as declared 26 Nov 2026): Name, Email address, User IDs (required; app functionality + account management); Other financial info (required; app functionality); Other in-app messages and Photos (optional; app functionality). Account creation: OAuth (Google). Nothing shared, encrypted in transit.
+- From 1.0.4 (Pay bill), also declare Financial info → User payment info (optional; app functionality; not shared): the bank IBAN and mobile account numbers a Canteen Manager adds under "Where to pay". The installed-apps list used to pick a payment app never leaves the phone, so it is not "collected".
 - Purpose: app functionality and account management. Not shared with third parties. No ads, no analytics SDK.
 - Encrypted in transit: yes. Users can delete their account: yes, in the app and by URL.
 

@@ -116,10 +116,9 @@ fun extractJoinCode(raw: String?): String? {
 
 fun prettyCode(c: String) = c.uppercase().filter { it.isLetterOrDigit() }.let { if (it.length == 6) it.take(3) + "-" + it.drop(3) else it }
 
-fun qrBitmap(text: String, size: Int = 640): Bitmap {
+fun qrBitmap(text: String, size: Int = 640, ink: Int = AColor.rgb(15, 45, 92)): Bitmap {
     val m = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, size, size)
     val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.RGB_565)
-    val ink = AColor.rgb(74, 37, 69)
     for (x in 0 until size) for (y in 0 until size) bmp.setPixel(x, y, if (m[x, y]) ink else AColor.WHITE)
     return bmp
 }

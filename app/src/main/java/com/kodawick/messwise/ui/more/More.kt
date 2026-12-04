@@ -1,5 +1,6 @@
 package com.kodawick.messwise.ui.more
 
+import androidx.compose.material.icons.filled.AccountBalance
 import com.kodawick.messwise.ui.common.Gap
 import android.content.Intent
 import android.net.Uri
@@ -92,6 +93,7 @@ fun MoreTab(placeId: String, place: Place?, nav: Nav, pad: PaddingValues) {
         SectionCard {
             MoreLink(Icons.Filled.Groups, stringResource(R.string.members), "more_members") { nav.navigate(Routes.members(placeId)) }
             MoreLink(Icons.Filled.EmojiFoodBeverage, stringResource(R.string.my_tea_record)) { nav.navigate(Routes.myTea(placeId)) }
+            MoreLink(Icons.Filled.AccountBalance, stringResource(R.string.where_to_pay), "more_where_to_pay") { nav.navigate(Routes.payAccounts(placeId)) }
             MoreLink(Icons.Filled.Insights, stringResource(R.string.reports), "more_reports") { nav.navigate(Routes.reports(placeId)) }
             MoreLink(Icons.Filled.QuestionAnswer, stringResource(if (manage) R.string.questions else R.string.my_questions)) { nav.navigate(Routes.questions(placeId)) }
             MoreLink(Icons.AutoMirrored.Filled.HelpOutline, stringResource(R.string.ask_manager)) { nav.navigate(Routes.ask(placeId, "other")) }

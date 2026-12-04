@@ -59,6 +59,11 @@ class Prefs(context: Context) {
         get() = p.getBoolean("app_lock", false)
         set(v) = p.edit().putBoolean("app_lock", v).apply()
 
+    /** The bank or wallet app the member chose for paying (package name), opened from the Pay screen. */
+    var payApp: String?
+        get() = p.getString("pay_app", null)
+        set(v) = p.edit().putString("pay_app", v).apply()
+
     var notificationsOn: Boolean
         get() = p.getBoolean("notifications", true)
         set(v) = p.edit().putBoolean("notifications", v).apply()

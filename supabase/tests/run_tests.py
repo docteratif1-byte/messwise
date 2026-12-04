@@ -448,6 +448,30 @@ def main():
     check("month adds up", sum(r["total_paisa"] for r in rows2.values()) == -rs(1200), str({k: v["total_paisa"] for k, v in rows2.items()}))
     check("member at the party sees it", any(i["id"] == mon["id"] for i in call(N, "mw_entries", P2, "2026-11-01", today="2026-11-20")["items"]))
 
+    print("== where to pay")
+    good_iban = "PK36SCBL0000001123456702"
+    bank = {"place_id": P2, "kind": "bank", "title": "Asad Khan", "bank": "Standard Chartered", "iban": "pk36 scbl 0000 0011 2345 6702"}
+    expect_err("member cannot add where to pay", "FORBIDDEN", call, N, "mw_pay_account_save", bank)
+    expect_err("owner without the post cannot either", "FORBIDDEN", call, O, "mw_pay_account_save", bank)
+    expect_err("mistyped IBAN refused", "INVALID", call, A, "mw_pay_account_save", dict(bank, iban="PK36SCBL0000001123456703"))
+    acc = call(A, "mw_pay_account_save", bank)
+    check("IBAN saved cleaned up", acc["items"][0]["iban"] == good_iban and acc["can_edit"] is True)
+    ep = call(A, "mw_pay_account_save", {"place_id": P2, "kind": "easypaisa", "title": "Asad Khan", "number": "+92 300 1234567", "iban": good_iban})
+    e = [a for a in ep["items"] if a["kind"] == "easypaisa"][0]
+    check("wallet number as 03…, no IBAN kept", e["number"] == "03001234567" and e["iban"] is None)
+    expect_err("bad mobile number refused", "INVALID", call, A, "mw_pay_account_save", {"place_id": P2, "kind": "jazzcash", "title": "Asad", "number": "12345"})
+    seen = call(N, "mw_pay_accounts", P2)
+    check("members see where to pay", len(seen["items"]) == 2 and seen["can_edit"] is False and seen["items"][0]["kind"] == "bank")
+    expect_err("outsiders see nothing", "NOT_FOUND", call, Z, "mw_pay_accounts", P2)
+    ed = call(A, "mw_pay_account_save", dict(bank, id=acc["items"][0]["id"], title="Asad Khan (Canteen)"))
+    check("edit keeps the order", ed["items"][0]["title"] == "Asad Khan (Canteen)" and len(ed["items"]) == 2)
+    call(A, "mw_pay_account_save", {"place_id": P2, "kind": "jazzcash", "title": "Asad", "number": "03111234567"})
+    call(A, "mw_pay_account_save", {"place_id": P2, "kind": "jazzcash", "title": "Asad 2", "number": "03111234568"})
+    expect_err("four accounts at most", "LIMIT", call, A, "mw_pay_account_save", {"place_id": P2, "kind": "jazzcash", "title": "Asad 3", "number": "03111234569"})
+    expect_err("member cannot remove", "FORBIDDEN", call, N, "mw_pay_account_remove", e["id"])
+    left = call(A, "mw_pay_account_remove", e["id"])
+    check("manager removes", len(left["items"]) == 3 and all(a["id"] != e["id"] for a in left["items"]))
+
     print("== private expense book")
     call(R, "mw_personal_save", {"amount_paisa": rs(4100), "category": "Food outside", "day": "2026-11-20"})
     pe = call(R, "mw_personal", "2026-11-01")

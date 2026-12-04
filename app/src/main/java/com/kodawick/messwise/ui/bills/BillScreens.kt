@@ -1,5 +1,8 @@
 package com.kodawick.messwise.ui.bills
 
+import androidx.compose.material.icons.filled.QrCode2
+import com.kodawick.messwise.data.model.PayAccount
+import com.kodawick.messwise.data.model.PayAccounts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -165,11 +168,13 @@ fun BillScreen(billId: String, nav: Nav, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val h = rememberLoad("bill", billId) { Graph.repo.bill(billId) }
     var record by remember { mutableStateOf<String?>(null) } // "in" or "out"
+    var collectQr by remember { mutableStateOf<PayAccount?>(null) }
     val action = rememberAction()
     AppScreen(stringResource(R.string.bill), onBack = onBack) { pad ->
         Loaded(h) { full ->
             val b = full.bill
             val x = full.extras
+            val collectAccounts = rememberLoad("payaccounts", b.placeId) { if (x.canMark) Graph.repo.payAccounts(b.placeId) else PayAccounts() }
             ScrollColumn(pad) {
                 SectionCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -218,6 +223,10 @@ fun BillScreen(billId: String, nav: Nav, onBack: () -> Unit) {
                 if (x.isMine && b.remainingPaisa > 0) PrimaryButton(stringResource(R.string.pay_this_bill), icon = Icons.Filled.Payments,
                     onClick = { nav.navigate(Routes.pay(b.placeId, b.id)) }, modifier = Modifier.testTag("pay_bill"))
                 if (x.canMark) {
+                    // Collect at the counter: the manager shows the Raast QR, the member pays from their own bank app.
+                    val bankAcc = collectAccounts.data?.items?.firstOrNull { it.kind == "bank" }
+                    if (b.remainingPaisa > 0 && bankAcc != null) SecondaryButton(stringResource(R.string.show_qr_collect), icon = Icons.Filled.QrCode2,
+                        onClick = { collectQr = bankAcc })
                     if (b.remainingPaisa > 0) PrimaryButton(stringResource(R.string.mark_paid_cash), icon = Icons.Filled.Check,
                         onClick = { record = "in" }, modifier = Modifier.testTag("mark_paid"))
                     if (b.remainingPaisa < 0) PrimaryButton(stringResource(R.string.mark_paid_back), icon = Icons.AutoMirrored.Filled.Undo, onClick = { record = "out" })
@@ -226,6 +235,10 @@ fun BillScreen(billId: String, nav: Nav, onBack: () -> Unit) {
                 } else Hint(stringResource(R.string.bill_paid_when_marked))
                 SecondaryButton(stringResource(R.string.ask_about_bill), icon = Icons.Filled.QuestionAnswer,
                     onClick = { nav.navigate(Routes.ask(b.placeId, "bill", b.id, b.month)) })
+            }
+            collectQr?.let { acc ->
+                RaastQrDialog(acc, b.remainingPaisa, onDismiss = { collectQr = null },
+                    body = stringResource(R.string.collect_qr_body, b.memberName, money(b.remainingPaisa)))
             }
             record?.let { dir ->
                 RecordDialog(b, dir, onDismiss = { record = null }) { amount, method, note ->
@@ -285,42 +298,74 @@ private fun RecordDialog(b: Bill, direction: String, onDismiss: () -> Unit, onSa
 
 /** A member pays: amount, how, and a slip photo. The bill shows paid only after the manager marks it. */
 @Composable
-fun PayScreen(placeId: String, billId: String?, onBack: () -> Unit) {
+fun PayScreen(placeId: String, billId: String?, onBack: () -> Unit, onWhereToPay: (() -> Unit)? = null) {
     val h = rememberLoad("pay", placeId, billId) { if (billId == null) Bill(id = "") else Graph.repo.bill(billId).bill }
-    AppScreen(stringResource(R.string.pay), onBack = onBack) { pad ->
-        if (billId != null) Loaded(h) { b -> PayForm(placeId, b, pad, onBack) }
-        else PayForm(placeId, null, pad, onBack)
+    AppScreen(stringResource(R.string.pay_bill), onBack = onBack) { pad ->
+        if (billId != null) Loaded(h) { b -> PayForm(placeId, b, pad, onBack, onWhereToPay) }
+        else PayForm(placeId, null, pad, onBack, onWhereToPay)
     }
 }
 
+/**
+ * Pay bill (Atif, 4 Dec 2026): 1. pay in your own bank or wallet app into the account the Canteen Manager saved
+ * (copy buttons, Raast QR, open the app), 2. send the receipt. The bill shows paid once the manager confirms it.
+ */
 @Composable
-private fun PayForm(placeId: String, b: Bill?, pad: androidx.compose.foundation.layout.PaddingValues, onBack: () -> Unit) {
+private fun PayForm(placeId: String, b: Bill?, pad: androidx.compose.foundation.layout.PaddingValues, onBack: () -> Unit, onWhereToPay: (() -> Unit)?) {
     val ctx = LocalContext.current
+    val accounts = rememberLoad("payaccounts", placeId) { Graph.repo.payAccounts(placeId) }
     var amount by rememberSaveable(b?.id) { mutableStateOf(b?.let { Money.toInput(maxOf(0, it.remainingPaisa)) } ?: "") }
-    var method by rememberSaveable { mutableStateOf("easypaisa") }
+    var method by rememberSaveable { mutableStateOf<String?>(null) }
+    var txn by rememberSaveable { mutableStateOf("") }
     var slip by rememberSaveable { mutableStateOf<String?>(null) }
     var note by rememberSaveable { mutableStateOf("") }
+    var qrFor by remember { mutableStateOf<PayAccount?>(null) }
+    val (opener, pickerDialog) = rememberPayAppOpener()
     val action = rememberAction()
     val paisa = Money.parse(amount)
+    val items = accounts.data?.items.orEmpty()
+    val how = method ?: items.firstOrNull()?.kind ?: "bank"
     ScrollColumn(pad) {
         if (b != null) SectionCard {
             Text(billTitle(b), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             InfoRow(stringResource(R.string.left_to_settle), money(b.remainingPaisa), strong = true)
         } else Hint(stringResource(R.string.advance_hint))
-        AmountField(amount, { amount = it }, stringResource(R.string.amount_paid), modifier = Modifier.testTag("pay_amount"))
+
+        Text(stringResource(R.string.step_pay), style = MaterialTheme.typography.titleLarge)
+        AmountField(amount, { amount = it }, stringResource(R.string.amount_to_pay), modifier = Modifier.testTag("pay_amount"))
+        if (accounts.data != null && items.isEmpty()) {
+            Hint(stringResource(R.string.no_pay_accounts))
+            if (accounts.data?.canEdit == true && onWhereToPay != null) SecondaryButton(stringResource(R.string.add_where_to_pay), onClick = onWhereToPay)
+        }
+        items.forEach { a ->
+            PayAccountCard(a, onQr = if (a.kind == "bank") ({ qrFor = a }) else null, onCopyAndOpen = {
+                method = a.kind
+                copyText(ctx, ctx.getString(if (a.kind == "bank") R.string.iban else R.string.wallet_number), a.payTo())
+                opener.open()
+            })
+        }
+        PayAppButton(onOpen = { opener.open() }, onChange = { Graph.prefs.payApp = null; opener.open() })
+
+        Text(stringResource(R.string.step_receipt), style = MaterialTheme.typography.titleLarge)
         Text(stringResource(R.string.paid_how), style = MaterialTheme.typography.labelLarge)
-        ChoiceRow(METHODS.map { it to methodLabel(it) }, method, { method = it })
+        ChoiceRow(METHODS.map { it to methodLabel(it) }, how, { method = it })
+        TextInput(txn, { txn = it.take(40) }, stringResource(R.string.transaction_id), supporting = stringResource(R.string.transaction_id_hint))
         PhotoUpload(placeId, "slips", slip, { slip = it }, stringResource(R.string.payment_slip))
         TextInput(note, { note = it.take(200) }, stringResource(R.string.note_optional), supporting = stringResource(R.string.pay_note_hint))
         PrimaryButton(stringResource(R.string.send_to_manager), enabled = paisa != null && paisa > 0, busy = action.busy, modifier = Modifier.testTag("pay_send"),
             onClick = {
+                val full = listOfNotNull(txn.trim().takeIf { it.isNotEmpty() }?.let { ctx.getString(R.string.ref_x, it) },
+                    note.trim().takeIf { it.isNotEmpty() }).joinToString(" · ")
                 action.run(success = ctx.getString(R.string.payment_sent), after = { onBack() }) {
-                    Graph.repo.paymentSend(placeId, b?.id, paisa!!, method, slip, note.trim())
+                    Graph.repo.paymentSend(placeId, b?.id, paisa!!, how, slip, full)
                 }
             })
         Hint(stringResource(R.string.bill_paid_when_marked))
     }
+    pickerDialog()
+    qrFor?.let { RaastQrDialog(it, paisa, onDismiss = { qrFor = null }) }
 }
+
 
 // ---------------------------------------------------------------- manager: slips and reminders
 

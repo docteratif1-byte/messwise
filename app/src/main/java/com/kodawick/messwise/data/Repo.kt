@@ -2,6 +2,8 @@ package com.kodawick.messwise.data
 
 import com.kodawick.messwise.data.model.ActivityItem
 import com.kodawick.messwise.data.model.Bill
+import com.kodawick.messwise.data.model.PayAccounts
+import com.kodawick.messwise.data.model.PayAccount
 import com.kodawick.messwise.data.model.BillExtras
 import com.kodawick.messwise.data.model.BillFull
 import com.kodawick.messwise.data.model.Dashboard
@@ -132,6 +134,11 @@ class Repo(private val api: Api) {
     suspend fun paymentRecord(placeId: String, billId: String?, memberId: String?, direction: String, amountPaisa: Long, method: String, slipPath: String?, note: String): JsonElement =
         api.rpcRaw("mw_payment_record", args("p" to mapOf("place_id" to placeId, "bill_id" to billId, "member_id" to memberId, "direction" to direction,
             "amount_paisa" to amountPaisa, "method" to method, "slip_path" to slipPath, "note" to note)))
+    suspend fun payAccounts(placeId: String): PayAccounts = api.rpc("mw_pay_accounts", args("p_place" to placeId), PayAccounts.serializer())
+    suspend fun payAccountSave(placeId: String, id: String?, kind: String, title: String, bank: String, iban: String?, number: String?): PayAccounts =
+        api.rpc("mw_pay_account_save", args("p" to mapOf("place_id" to placeId, "id" to id, "kind" to kind, "title" to title, "bank" to bank,
+            "iban" to iban, "number" to number)), PayAccounts.serializer())
+    suspend fun payAccountRemove(id: String): PayAccounts = api.rpc("mw_pay_account_remove", args("p_id" to id), PayAccounts.serializer())
     suspend fun paymentsWaiting(placeId: String): List<WaitingPayment> = api.rpc("mw_payments_waiting", args("p_place" to placeId), ListSerializer(WaitingPayment.serializer()))
     suspend fun remind(placeId: String, memberIds: List<String>, note: String): RemindResult =
         api.rpc("mw_remind", args("p_place" to placeId, "p" to mapOf("member_ids" to memberIds, "note" to note)), RemindResult.serializer())

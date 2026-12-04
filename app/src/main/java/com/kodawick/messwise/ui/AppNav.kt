@@ -34,6 +34,7 @@ import com.kodawick.messwise.ui.auth.ProfileSetupScreen
 import com.kodawick.messwise.ui.bills.BillScreen
 import com.kodawick.messwise.ui.bills.MonthScreen
 import com.kodawick.messwise.ui.bills.PayScreen
+import com.kodawick.messwise.ui.bills.PayAccountsScreen
 import com.kodawick.messwise.ui.bills.RemindScreen
 import com.kodawick.messwise.ui.bills.SlipsScreen
 import com.kodawick.messwise.ui.common.Feedback
@@ -113,6 +114,7 @@ object Routes {
     fun bill(id: String) = "bill/$id"
     fun pay(place: String, bill: String?) = "pay/$place?bill=${bill ?: ""}"
     fun slips(place: String) = "slips/$place"
+    fun payAccounts(place: String) = "payaccounts/$place"
     fun remind(place: String) = "remind/$place"
     fun notice(place: String) = "notice/$place"
     fun reports(place: String) = "reports/$place"
@@ -170,7 +172,10 @@ fun AppNav(activity: MainActivity, onThemeChanged: (String) -> Unit) {
         composable("requests/{place}") { e -> JoinRequestsScreen(e.arg("place"), back) }
         composable("month/{place}/{month}") { e -> MonthScreen(e.arg("place"), e.arg("month"), nav, back) }
         composable("bill/{id}") { e -> BillScreen(e.arg("id"), nav, back) }
-        composable("pay/{place}?bill={bill}", arguments = listOf(opt("bill"))) { e -> PayScreen(e.arg("place"), e.opt("bill"), back) }
+        composable("pay/{place}?bill={bill}", arguments = listOf(opt("bill"))) { e ->
+            PayScreen(e.arg("place"), e.opt("bill"), back, onWhereToPay = { nav.navigate(Routes.payAccounts(e.arg("place"))) })
+        }
+        composable("payaccounts/{place}") { e -> PayAccountsScreen(e.arg("place"), back) }
         composable("slips/{place}") { e -> SlipsScreen(e.arg("place"), nav, back) }
         composable("remind/{place}") { e -> RemindScreen(e.arg("place"), back) }
         composable("notice/{place}") { e -> NoticeScreen(e.arg("place"), back) }
