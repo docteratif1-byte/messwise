@@ -1,5 +1,6 @@
 package com.kodawick.messwise.ui.places
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import android.content.Intent

@@ -406,7 +406,6 @@ fun Hint(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
 /** Navy into burnt orange, like the design's "Get started". White text stays above 4.5:1 across the middle. */
 val ButtonBrush = Brush.horizontalGradient(listOf(Color(0xFF172A4F), Color(0xFF8E4318), Color(0xFFC85E1C)))
 
