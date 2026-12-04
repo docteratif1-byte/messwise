@@ -1,5 +1,9 @@
 package com.kodawick.messwise.ui.auth
 
+import com.kodawick.messwise.ui.common.NightBackground
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.BorderStroke
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Image
@@ -73,11 +77,24 @@ import kotlinx.coroutines.launch
 
 const val SUPPORT_EMAIL = "kodawick4+messwise@gmail.com"
 
-/** The Messwise cup on its aubergine tile. */
+/** Atif's MessWise logo: fork, plate with + − × = keys and spoon on the navy tile (tools/brand/make_brand.py). */
 @Composable
 fun BrandMark(size: Int) {
-    Box(Modifier.size(size.dp).background(Brand.Aubergine, RoundedCornerShape((size / 4).dp)), contentAlignment = Alignment.Center) {
-        Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.size((size * 1.45).dp))
+    Image(painterResource(R.drawable.mw_logo_mark), contentDescription = null, modifier = Modifier.size(size.dp))
+}
+
+/** "MessWise" in the logo's lettering, and "Smart Mess. Clear Accounts." between two orange dashes. */
+@Composable
+fun BrandWordmark(width: Int) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Image(painterResource(R.drawable.mw_wordmark), contentDescription = stringResource(R.string.app_name), modifier = Modifier.width(width.dp))
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(22.dp).height(2.dp).background(Brand.Orange, RoundedCornerShape(1.dp)))
+            Text(stringResource(R.string.brand_tagline), style = MaterialTheme.typography.titleSmall, color = Brand.Text,
+                modifier = Modifier.padding(horizontal = 10.dp))
+            Box(Modifier.width(22.dp).height(2.dp).background(Brand.Orange, RoundedCornerShape(1.dp)))
+        }
     }
 }
 
@@ -138,16 +155,18 @@ fun LoginScreen(activity: MainActivity, onSignedIn: (needsName: Boolean) -> Unit
         }
     }
 
-    Scaffold(snackbarHost = { SnackbarHost(snack) }, containerColor = MaterialTheme.colorScheme.background) { pad ->
+    NightBackground(glow = 0.24f) {
+    Scaffold(snackbarHost = { SnackbarHost(snack) }, containerColor = Color.Transparent) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).imePadding().padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(Modifier.height(36.dp))
-            BrandMark(100)
-            Spacer(Modifier.height(18.dp))
-            Text(stringResource(R.string.app_name), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-            Text(stringResource(R.string.tagline), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center)
             Spacer(Modifier.height(28.dp))
+            // The logo tile with a warm glow behind it.
+            Box(Modifier.size(200.dp).background(Brush.radialGradient(listOf(Brand.Orange.copy(alpha = 0.32f), Color.Transparent))),
+                contentAlignment = Alignment.Center) { BrandMark(124) }
+            BrandWordmark(250)
+            Spacer(Modifier.height(26.dp))
+            Text(stringResource(R.string.tagline), style = MaterialTheme.typography.headlineMedium, color = Brand.Text, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(22.dp))
             Column(Modifier.fillMaxWidth()) {
                 Feature(Icons.Filled.EmojiFoodBeverage, stringResource(R.string.feature_tea))
                 Feature(Icons.AutoMirrored.Filled.ReceiptLong, stringResource(R.string.feature_kitchen))
@@ -157,10 +176,11 @@ fun LoginScreen(activity: MainActivity, onSignedIn: (needsName: Boolean) -> Unit
             Button(
                 onClick = { signIn { GoogleAuth.signIn(activity) } },
                 enabled = !busy,
-                modifier = Modifier.fillMaxWidth().height(54.dp).testTag("google_sign_in"),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp),
-                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth().height(56.dp).testTag("google_sign_in"),
+                // Google's own dark sign-in style, as a pill.
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF131314), contentColor = Color(0xFFE3E3E3)),
+                border = BorderStroke(1.dp, Color(0xFF8E918F)),
+                shape = RoundedCornerShape(50),
             ) {
                 if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 else {
@@ -190,6 +210,7 @@ fun LoginScreen(activity: MainActivity, onSignedIn: (needsName: Boolean) -> Unit
             TextButton(onClick = { emailSupport(ctx, "MessWise help") }) { Text(stringResource(R.string.help_support)) }
             KodaWickCredit()
         }
+    }
     }
 }
 

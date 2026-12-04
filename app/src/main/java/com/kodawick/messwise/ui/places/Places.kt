@@ -1,5 +1,7 @@
 package com.kodawick.messwise.ui.places
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color as AColor
@@ -307,8 +309,10 @@ fun InviteScreen(placeId: String, onBack: () -> Unit) {
                     val text = ctx.getString(R.string.share_join_text, p.name, prettyCode(code), joinLink(code))
                     SectionCard {
                         val bmp = remember(code) { qrBitmap(joinLink(code)) }
-                        Image(bmp.asImageBitmap(), stringResource(R.string.qr_code), Modifier.size(220.dp).align(Alignment.CenterHorizontally))
-                        Text(prettyCode(code), fontFamily = FontFamily.Monospace, fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Brand.Aubergine,
+                        // White card behind the QR so every phone camera reads it on the dark theme.
+                        Image(bmp.asImageBitmap(), stringResource(R.string.qr_code), Modifier.size(220.dp).align(Alignment.CenterHorizontally)
+                            .background(androidx.compose.ui.graphics.Color.White, RoundedCornerShape(18.dp)).padding(10.dp))
+                        Text(prettyCode(code), fontFamily = FontFamily.Monospace, fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Brand.Amber,
                             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().testTag("invite_code"))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             SecondaryButton(stringResource(R.string.copy), icon = Icons.Filled.ContentCopy, modifier = Modifier.weight(1f),

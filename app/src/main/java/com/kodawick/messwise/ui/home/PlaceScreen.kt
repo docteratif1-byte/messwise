@@ -1,5 +1,14 @@
 package com.kodawick.messwise.ui.home
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.kodawick.messwise.ui.theme.Brand
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.Surface
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.BorderStroke
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -70,6 +79,8 @@ import com.kodawick.messwise.ui.Routes
 import com.kodawick.messwise.ui.bills.BillRow
 import com.kodawick.messwise.ui.bills.BillsTab
 import com.kodawick.messwise.ui.common.AppScreen
+import com.kodawick.messwise.ui.common.FloatingTabBar
+import com.kodawick.messwise.ui.common.TabItem
 import com.kodawick.messwise.ui.common.BalanceText
 import com.kodawick.messwise.ui.common.BigNumber
 import com.kodawick.messwise.ui.common.Hint
@@ -124,12 +135,7 @@ fun PlaceScreen(placeId: String, nav: Nav, activity: MainActivity, onThemeChange
             }
         },
         bottomBar = {
-            NavigationBar {
-                TABS.forEach { t ->
-                    NavigationBarItem(selected = tab == t.key, onClick = { tab = t.key }, icon = { Icon(t.icon, null) },
-                        label = { Text(stringResource(t.label), maxLines = 1) }, modifier = Modifier.testTag("tab_${t.key}"))
-                }
-            }
+            FloatingTabBar(TABS.map { TabItem(it.key, it.label, it.icon) }, tab) { tab = it }
         },
     ) { pad ->
         when (tab) {

@@ -1,6 +1,20 @@
 package com.kodawick.messwise.ui.common
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.ui.platform.testTag
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBar
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import com.kodawick.messwise.ui.theme.Brand
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.border
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -238,6 +252,28 @@ fun plainError(ctx: android.content.Context, e: Throwable): String {
 
 // ---------------------------------------------------------------- layout
 
+/** Navy night behind every screen: a dark navy fall with a soft orange glow, like the design Atif chose. */
+@Composable
+fun NightBackground(modifier: Modifier = Modifier, glow: Float = 0.16f, content: @Composable () -> Unit) {
+    Box(
+        modifier.fillMaxSize()
+            .background(Brush.verticalGradient(listOf(Brand.NightTop, Brand.Night, Brand.NightBottom)))
+            .drawBehind {
+                drawRect(Brush.radialGradient(listOf(Brand.Orange.copy(alpha = glow), Color.Transparent),
+                    center = Offset(size.width * 0.85f, size.height * 0.08f), radius = size.width * 0.9f))
+            },
+    ) { content() }
+}
+
+/** A round glass button for the top bar (back, more). */
+@Composable
+fun GlassIconButton(icon: ImageVector, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    IconButton(onClick = onClick, modifier = modifier.padding(horizontal = 4.dp).size(42.dp)
+        .background(Brand.GlassTop.copy(alpha = 0.85f), CircleShape).border(1.dp, Brand.GlassBorder, CircleShape)) {
+        Icon(icon, description, tint = Brand.Text)
+    }
+}
+
 @Composable
 fun AppScreen(
     title: String,
@@ -248,21 +284,46 @@ fun AppScreen(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val snack = LocalFeedback.current?.snackbar ?: remember { SnackbarHostState() }
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
-                actions = actions,
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-            )
-        },
-        snackbarHost = { SnackbarHost(snack) },
-        floatingActionButton = floating,
-        bottomBar = bottomBar,
-        containerColor = MaterialTheme.colorScheme.background,
-        content = content,
-    )
+    NightBackground {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    navigationIcon = { if (onBack != null) GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), onBack) },
+                    actions = actions,
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, titleContentColor = Brand.Text,
+                        actionIconContentColor = Brand.Text, navigationIconContentColor = Brand.Text),
+                )
+            },
+            snackbarHost = { SnackbarHost(snack) },
+            floatingActionButton = floating,
+            bottomBar = bottomBar,
+            containerColor = Color.Transparent,
+            content = content,
+        )
+    }
+}
+
+data class TabItem(val key: String, val label: Int, val icon: ImageVector)
+
+/** The floating glass tab bar, like the design Atif chose: icons, with the chosen tab's name. */
+@Composable
+fun FloatingTabBar(tabs: List<TabItem>, selected: String, onSelect: (String) -> Unit) {
+    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 14.dp, vertical = 8.dp)) {
+        Surface(shape = CircleShape, color = Brand.GlassTop.copy(alpha = 0.95f), border = BorderStroke(1.dp, Brand.GlassBorder),
+            shadowElevation = 10.dp, modifier = Modifier.fillMaxWidth()) {
+            NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp, windowInsets = WindowInsets(0, 0, 0, 0),
+                modifier = Modifier.height(66.dp)) {
+                tabs.forEach { t ->
+                    NavigationBarItem(selected = selected == t.key, onClick = { onSelect(t.key) }, icon = { Icon(t.icon, stringResource(t.label)) },
+                        label = { Text(stringResource(t.label), maxLines = 1) }, alwaysShowLabel = false, modifier = Modifier.testTag("tab_${t.key}"),
+                        colors = NavigationBarItemDefaults.colors(selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColor = MaterialTheme.colorScheme.primary, indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            unselectedIconColor = Brand.Muted, unselectedTextColor = Brand.Muted))
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -278,13 +339,16 @@ fun ScrollColumn(padding: PaddingValues, modifier: Modifier = Modifier, content:
 fun SectionCard(title: String? = null, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, trailing: @Composable (() -> Unit)? = null,
                 content: @Composable ColumnScope.() -> Unit) {
     val m = if (onClick != null) modifier.fillMaxWidth().clickable(onClick = onClick) else modifier.fillMaxWidth()
+    // Glass card: a lighter navy at the top fading down, with a hairline border.
     Card(
         modifier = m,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = BorderStroke(1.dp, Brand.GlassBorder),
         shape = MaterialTheme.shapes.large,
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Brand.GlassTop.copy(alpha = 0.92f), Brand.Glass.copy(alpha = 0.92f))))
+            .padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (title != null || trailing != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (title != null) Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
@@ -336,26 +400,38 @@ fun Divider() = HorizontalDivider(color = MaterialTheme.colorScheme.outlineVaria
 
 @Composable
 fun Hint(text: String, modifier: Modifier = Modifier) {
-    Surface(color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f), shape = RoundedCornerShape(12.dp), modifier = modifier.fillMaxWidth()) {
+    Surface(color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f), shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, Brand.Amber.copy(alpha = 0.22f)), modifier = modifier.fillMaxWidth()) {
         Text(text, Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
     }
 }
 
 @Composable
+/** Navy into burnt orange, like the design's "Get started". White text stays above 4.5:1 across the middle. */
+val ButtonBrush = Brush.horizontalGradient(listOf(Color(0xFF172A4F), Color(0xFF8E4318), Color(0xFFC85E1C)))
+
+@Composable
 fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, busy: Boolean = false, icon: ImageVector? = null) {
-    Button(onClick = onClick, enabled = enabled && !busy, modifier = modifier.fillMaxWidth().height(52.dp), shape = MaterialTheme.shapes.medium,
-        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary, contentColor = MaterialTheme.colorScheme.onSecondary)) {
-        if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onSecondary)
-        else {
-            if (icon != null) { Icon(icon, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)) }
-            Text(text)
+    val on = enabled && !busy
+    Button(onClick = onClick, enabled = on, modifier = modifier.fillMaxWidth().height(54.dp).alpha(if (enabled) 1f else 0.45f),
+        shape = CircleShape, contentPadding = PaddingValues(0.dp), border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
+        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = Color.White,
+            disabledContainerColor = Color.Transparent, disabledContentColor = Color.White)) {
+        Box(Modifier.fillMaxSize().background(ButtonBrush, CircleShape), contentAlignment = Alignment.Center) {
+            if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = Color.White)
+            else Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 20.dp)) {
+                if (icon != null) { Icon(icon, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)) }
+                Text(text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }
 
 @Composable
 fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, icon: ImageVector? = null) {
-    OutlinedButton(onClick = onClick, enabled = enabled, modifier = modifier.fillMaxWidth().height(48.dp), shape = MaterialTheme.shapes.medium) {
+    OutlinedButton(onClick = onClick, enabled = enabled, modifier = modifier.fillMaxWidth().height(48.dp), shape = CircleShape,
+        border = BorderStroke(1.dp, Color.White.copy(alpha = if (enabled) 0.2f else 0.08f)),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White.copy(alpha = 0.05f), contentColor = Brand.Text)) {
         if (icon != null) { Icon(icon, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)) }
         Text(text)
     }
@@ -408,6 +484,8 @@ fun AmountField(value: String, onChange: (String) -> Unit, label: String, modifi
         supportingText = supporting?.let { { Text(it) } },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        colors = glassFieldColors(),
     )
 }
 
@@ -416,8 +494,15 @@ fun TextInput(value: String, onChange: (String) -> Unit, label: String, modifier
               keyboard: KeyboardType = KeyboardType.Text, supporting: String? = null, isError: Boolean = false) {
     OutlinedTextField(value = value, onValueChange = onChange, label = { Text(label) }, singleLine = singleLine, minLines = minLines,
         isError = isError, supportingText = supporting?.let { { Text(it) } },
-        keyboardOptions = KeyboardOptions(keyboardType = keyboard), modifier = modifier.fillMaxWidth())
+        keyboardOptions = KeyboardOptions(keyboardType = keyboard), modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium, colors = glassFieldColors())
 }
+
+@Composable
+fun glassFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedContainerColor = Color.White.copy(alpha = 0.06f), unfocusedContainerColor = Color.White.copy(alpha = 0.04f),
+    disabledContainerColor = Color.White.copy(alpha = 0.03f), unfocusedBorderColor = Color.White.copy(alpha = 0.16f),
+)
 
 /** A date chosen from a calendar. [value] and the result are ISO dates (2027-01-15). */
 @Composable
@@ -425,7 +510,8 @@ fun DateField(value: String, onChange: (String) -> Unit, label: String, modifier
     var open by rememberSaveable { mutableStateOf(false) }
     Box(modifier.fillMaxWidth()) {
         OutlinedTextField(value = fmtDate(value), onValueChange = {}, readOnly = true, label = { Text(label) },
-            trailingIcon = { Icon(Icons.Filled.CalendarMonth, null) }, modifier = Modifier.fillMaxWidth())
+            trailingIcon = { Icon(Icons.Filled.CalendarMonth, null) }, modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium, colors = glassFieldColors())
         Box(Modifier.matchParentSize().clickable { open = true })
     }
     if (open) {

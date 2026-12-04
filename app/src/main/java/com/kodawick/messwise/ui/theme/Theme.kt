@@ -1,12 +1,10 @@
 package com.kodawick.messwise.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -21,25 +19,31 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.kodawick.messwise.R
 
 /**
- * Messwise brand, "Haldi and Baingan": aubergine for structure and headings, turmeric for the main
- * buttons (always with dark ink on it), cream ground. Every text colour passes 4.5:1, most by far.
+ * MessWise "Navy night" (Atif, 4 Dec 2026): the dark, glassy look of the coffee design he chose, in the colours
+ * of his logo: navy, orange and amber. Always dark. Text colours pass 4.5:1 on the cards and background.
  */
 object Brand {
-    val Aubergine = Color(0xFF4A2545)
-    val Turmeric = Color(0xFFF2A900)
-    val Ink = Color(0xFF2A1D14)
-    val Muted = Color(0xFF6B5B4E)
-    val Cream = Color(0xFFFFF8EC)
-    val Border = Color(0xFFE9DFD3)
-    val Green = Color(0xFF1E7B47)
-    val Red = Color(0xFFB42318)
-    val Slate = Color(0xFF5B6780)
+    val Navy = Color(0xFF0F2D5C)
+    val NavyTop = Color(0xFF1A417F)
+    val NavyBottom = Color(0xFF0A1A38)
+    val Orange = Color(0xFFF26B1D)
+    val OrangeText = Color(0xFFFF9F45)
+    val Amber = Color(0xFFF5B640)
+    val Night = Color(0xFF0A1222)
+    val NightTop = Color(0xFF13203D)
+    val NightBottom = Color(0xFF060A14)
+    val Glass = Color(0xFF15203A)
+    val GlassTop = Color(0xFF1B2948)
+    val GlassBorder = Color(0x1FFFFFFF)
+    val Text = Color(0xFFEEF2F8)
+    val Muted = Color(0xFFA7B3C9)
 }
 
 /** Colours that carry meaning: paid, pending, slip waiting, partly paid, on leave. Always shown with words too. */
@@ -52,54 +56,37 @@ data class StatusColors(
     val muted: Color, val mutedBg: Color,
 )
 
-private val LightStatus = StatusColors(
-    good = Brand.Green, goodBg = Color(0xFFDDF1E4),
-    owe = Brand.Red, oweBg = Color(0xFFFBE3E0),
-    part = Color(0xFF8A5300), partBg = Color(0xFFFFEFC7),
-    info = Brand.Slate, infoBg = Color(0xFFE6E9F0),
-    muted = Brand.Muted, mutedBg = Color(0xFFF1E9DE),
+private val NightStatus = StatusColors(
+    good = Color(0xFF5FD08F), goodBg = Color(0xFF15372A),
+    owe = Color(0xFFFF8A7A), oweBg = Color(0xFF45201F),
+    part = Color(0xFFF5B82E), partBg = Color(0xFF3F3014),
+    info = Color(0xFFA9BEE8), infoBg = Color(0xFF223252),
+    muted = Brand.Muted, mutedBg = Color(0xFF1D2A46),
 )
 
-private val DarkStatus = StatusColors(
-    good = Color(0xFF5FD08F), goodBg = Color(0xFF173A26),
-    owe = Color(0xFFFF8A7A), oweBg = Color(0xFF4A1F1A),
-    part = Color(0xFFF5B82E), partBg = Color(0xFF443210),
-    info = Color(0xFFA3AEC4), infoBg = Color(0xFF2A3040),
-    muted = Color(0xFFB9AEB8), mutedBg = Color(0xFF2E2530),
-)
+val LocalStatus = staticCompositionLocalOf { NightStatus }
 
-val LocalStatus = staticCompositionLocalOf { LightStatus }
-
-private val Light = lightColorScheme(
-    primary = Brand.Aubergine, onPrimary = Color.White,
-    primaryContainer = Color(0xFFF1DCEC), onPrimaryContainer = Color(0xFF2E1129),
-    secondary = Brand.Turmeric, onSecondary = Brand.Ink,
-    secondaryContainer = Color(0xFFFFEBC2), onSecondaryContainer = Color(0xFF3D2A00),
-    tertiary = Brand.Green, onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFD7F0E0), onTertiaryContainer = Color(0xFF0A3A20),
-    background = Brand.Cream, onBackground = Brand.Ink,
-    surface = Color.White, onSurface = Brand.Ink,
-    surfaceVariant = Color(0xFFF3EBE0), onSurfaceVariant = Brand.Muted,
-    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFFFFBF4),
-    surfaceContainer = Color(0xFFFBF3E7), surfaceContainerHigh = Color(0xFFF6EDE1), surfaceContainerHighest = Color(0xFFF0E6D9),
-    outline = Color(0xFFB7A797), outlineVariant = Brand.Border,
-    error = Brand.Red, onError = Color.White, errorContainer = Color(0xFFFBE3E0), onErrorContainer = Color(0xFF5A100A),
-)
-
-private val Dark = darkColorScheme(
-    primary = Color(0xFFD9B8D4), onPrimary = Color(0xFF3A1735),
-    primaryContainer = Color(0xFF5E3358), onPrimaryContainer = Color(0xFFF6DDF0),
-    secondary = Color(0xFFF5B82E), onSecondary = Color(0xFF17121A),
-    secondaryContainer = Color(0xFF5A4300), onSecondaryContainer = Color(0xFFFFE2A3),
+private val Night = darkColorScheme(
+    primary = Brand.OrangeText, onPrimary = Color(0xFF261100),
+    primaryContainer = Color(0xFF3D2410), onPrimaryContainer = Color(0xFFFFD9B5),
+    secondary = Brand.Amber, onSecondary = Color(0xFF1C1300),
+    secondaryContainer = Color(0xFF3A2C0F), onSecondaryContainer = Color(0xFFFFE3A8),
     tertiary = Color(0xFF5FD08F), onTertiary = Color(0xFF00391D),
     tertiaryContainer = Color(0xFF16502E), onTertiaryContainer = Color(0xFFC9F2D8),
-    background = Color(0xFF17121A), onBackground = Color(0xFFF3ECE4),
-    surface = Color(0xFF241C26), onSurface = Color(0xFFF3ECE4),
-    surfaceVariant = Color(0xFF332936), onSurfaceVariant = Color(0xFFB9AEB8),
-    surfaceContainerLowest = Color(0xFF120E14), surfaceContainerLow = Color(0xFF1D171F),
-    surfaceContainer = Color(0xFF241C26), surfaceContainerHigh = Color(0xFF2C232E), surfaceContainerHighest = Color(0xFF352B37),
-    outline = Color(0xFF7D717C), outlineVariant = Color(0xFF41363F),
+    background = Brand.Night, onBackground = Brand.Text,
+    surface = Brand.Glass, onSurface = Brand.Text, surfaceTint = Color(0xFF1D2A46),
+    surfaceVariant = Color(0xFF1D2A46), onSurfaceVariant = Brand.Muted,
+    surfaceContainerLowest = Color(0xFF070D19), surfaceContainerLow = Color(0xFF101A2F),
+    surfaceContainer = Brand.Glass, surfaceContainerHigh = Color(0xFF1B2743), surfaceContainerHighest = Color(0xFF22304E),
+    outline = Color(0xFF55627F), outlineVariant = Color(0xFF26324D),
     error = Color(0xFFFF8A7A), onError = Color(0xFF4A0B05), errorContainer = Color(0xFF5C1D16), onErrorContainer = Color(0xFFFBE3E0),
+)
+
+/** English headings in Gelasio (SIL Open Font License), the serif of the design Atif chose. Text stays in the phone's font. */
+private val Gelasio = FontFamily(
+    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold).map {
+        Font(R.font.gelasio, it, variationSettings = FontVariation.Settings(FontVariation.weight(it.weight)))
+    },
 )
 
 /**
@@ -142,6 +129,14 @@ private fun TextStyle.urdu(family: FontFamily) = copy(
 
 private val Base = Typography()
 
+private fun TextStyle.serif() = copy(fontFamily = Gelasio, fontWeight = FontWeight.SemiBold)
+
+private val EnglishTypography = Typography(
+    displayLarge = Base.displayLarge.serif(), displayMedium = Base.displayMedium.serif(), displaySmall = Base.displaySmall.serif(),
+    headlineLarge = Base.headlineLarge.serif(), headlineMedium = Base.headlineMedium.serif(), headlineSmall = Base.headlineSmall.serif(),
+    titleLarge = Base.titleLarge.serif(),
+)
+
 private val UrduTypography = Typography(
     // Headings: Kasheeda.
     displayLarge = Base.displayLarge.urdu(JameelKasheeda), displayMedium = Base.displayMedium.urdu(JameelKasheeda),
@@ -156,26 +151,23 @@ private val UrduTypography = Typography(
 )
 
 private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(18.dp),
-    extraLarge = RoundedCornerShape(26.dp),
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(30.dp),
 )
 
+/** Always dark (Atif, 4 Dec 2026). [themePref] is kept only so older saved settings still load. */
+@Suppress("UNUSED_PARAMETER")
 @Composable
-fun MesswiseTheme(themePref: String = "system", content: @Composable () -> Unit) {
-    val dark = when (themePref) {
-        "dark" -> true
-        "light" -> false
-        else -> isSystemInDarkTheme()
-    }
+fun MesswiseTheme(themePref: String = "dark", content: @Composable () -> Unit) {
     // True exactly when the Urdu texts are on screen (values-ur), whether Urdu was chosen in the app or on the phone.
     val urdu = booleanResource(R.bool.urdu_ui)
-    CompositionLocalProvider(LocalStatus provides if (dark) DarkStatus else LightStatus) {
+    CompositionLocalProvider(LocalStatus provides NightStatus) {
         MaterialTheme(
-            colorScheme = if (dark) Dark else Light,
-            typography = if (urdu) UrduTypography else Base,
+            colorScheme = Night,
+            typography = if (urdu) UrduTypography else EnglishTypography,
             shapes = AppShapes,
             content = content,
         )

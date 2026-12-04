@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Haldi and Baingan: turmeric and aubergine. -->
-    <color name="aubergine">#FF4A2545</color>
-    <color name="turmeric">#FFF2A900</color>
-    <color name="window_background">#FFFFF8EC</color>
-    <color name="launcher_background">#FF4A2545</color>
+    <!-- Navy night (4 Dec 2026): navy, orange and amber from the MessWise logo; always dark. -->
+    <color name="navy">#FF0F2D5C</color>
+    <color name="orange">#FFF26B1D</color>
+    <color name="window_background">#FF0A1222</color>
+    <color name="splash_background">#FF0A1222</color>
 </resources>

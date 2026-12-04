@@ -1,5 +1,6 @@
 package com.kodawick.messwise
 
+import androidx.activity.SystemBarStyle
 import android.app.Application
 import android.content.Intent
 import android.os.Bundle
@@ -29,7 +30,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
-        enableEdgeToEdge()
+        // Always dark: light icons on the status and navigation bars.
+        enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
         pendingLink = linkFrom(intent)
         setContent { AppRoot(activity = this) }

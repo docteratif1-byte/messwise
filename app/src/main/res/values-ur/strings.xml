@@ -59,6 +59,7 @@
     <string name="book_empty_body">اپنے خرچ یہاں لکھیں: کرایہ، خریداری، موبائل لوڈ۔</string>
     <string name="book_private">یہ کاپی صرف آپ دیکھ سکتے ہیں، مینیجر یا مالک نہیں۔</string>
     <string name="bought_on">خریداری کی تاریخ</string>
+    <string name="brand_tagline">سمجھدار میس، صاف حساب</string>
     <string name="budget_hint">میس کے بل شامل ہیں۔ ہٹانے کے لیے خالی چھوڑیں۔</string>
     <string name="budget_left">%2$s میں سے %1$s باقی</string>
     <string name="by_category">قسم کے لحاظ سے</string>
@@ -132,7 +133,7 @@
     <string name="feature_kitchen">کچن کا بل صرف ان کا جو کچن شیئر کرتے ہیں</string>
     <string name="feature_private">آپ کی ذاتی خرچ کی کاپی صرف آپ کے لیے</string>
     <string name="feature_tea">کپ کے حساب سے چائے کا بل: کل خرچ ÷ کل کپ</string>
-    <string name="font_licence">اردو: جمیل نوری نستعلیق اور جمیل نوری نستعلیق کشیدہ، اردو سے محبت کرنے والوں کے لیے مفت</string>
+    <string name="font_licence">اردو: جمیل نوری نستعلیق اور جمیل نوری نستعلیق کشیدہ، اردو سے محبت کرنے والوں کے لیے مفت۔ انگریزی سرخیاں: Gelasio؛ MessWise کی تحریر: Poppins (SIL Open Font License)</string>
     <string name="full_name">پورا نام</string>
     <string name="gallery">گیلری</string>
     <string name="general">عام</string>
@@ -517,10 +518,6 @@
     <string name="tea_saved">چائے کی گنتی محفوظ ہو گئی</string>
     <string name="tea_spent">چائے کا خرچ</string>
     <string name="their_guests">ان کے مہمان</string>
-    <string name="theme">تھیم</string>
-    <string name="theme_dark">گہرا</string>
-    <string name="theme_light">روشن</string>
-    <string name="theme_system">فون کی ترتیب</string>
     <string name="this_month">یہ مہینہ</string>
     <string name="this_month_so_far">%1$s اب تک</string>
     <string name="today_title">آج، %1$s</string>

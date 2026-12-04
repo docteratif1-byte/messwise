@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -150,7 +151,8 @@ fun BalanceText(paisa: Long, big: Boolean = false, modifier: Modifier = Modifier
         else -> stringResource(R.string.nothing_due)
     }
     Text(text, modifier = modifier, color = if (paisa > 0) s.owe else if (paisa < 0) s.good else MaterialTheme.colorScheme.onSurfaceVariant,
-        style = if (big) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        style = if (big) MaterialTheme.typography.headlineSmall.copy(fontFamily = if (urduUi()) MaterialTheme.typography.headlineSmall.fontFamily else null)
+        else MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
 }
 
 // ---------------------------------------------------------------- inputs
@@ -160,7 +162,11 @@ fun BalanceText(paisa: Long, big: Boolean = false, modifier: Modifier = Modifier
 fun <T> ChoiceRow(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
     FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { (v, label) ->
-            FilterChip(selected = v == selected, onClick = { onSelect(v) }, label = { Text(label) })
+            FilterChip(selected = v == selected, onClick = { onSelect(v) }, label = { Text(label) }, shape = RoundedCornerShape(50),
+                colors = FilterChipDefaults.filterChipColors(containerColor = Color.White.copy(alpha = 0.05f),
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer, selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer),
+                border = FilterChipDefaults.filterChipBorder(enabled = true, selected = v == selected,
+                    borderColor = Color.White.copy(alpha = 0.16f), selectedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)))
         }
     }
 }
@@ -279,3 +285,7 @@ fun SmallLabel(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceV
 
 @Composable
 fun Gap(h: Int = 4) = Spacer(Modifier.height(h.dp))
+
+/** True when the Urdu texts are showing (Urdu chosen in the app or on the phone). */
+@Composable
+fun urduUi() = androidx.compose.ui.res.booleanResource(R.bool.urdu_ui)

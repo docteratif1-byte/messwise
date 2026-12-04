@@ -48,14 +48,16 @@ fun LockScreen(activity: FragmentActivity, onUnlocked: () -> Unit) {
     val title = stringResource(R.string.unlock_app)
     val unlock = { if (AppLock.available(activity)) AppLock.prompt(activity, title, onOk = onUnlocked) else onUnlocked() }
     LaunchedEffect(Unit) { unlock() }
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(32.dp),
+    com.kodawick.messwise.ui.common.NightBackground(glow = 0.22f) {
+    Column(Modifier.fillMaxSize().padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        BrandMark(96)
+        BrandMark(104)
         Spacer(Modifier.height(24.dp))
         Text(stringResource(R.string.app_locked), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(32.dp))
         Icon(Icons.Filled.Fingerprint, null, Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(32.dp))
         PrimaryButton(stringResource(R.string.unlock), onClick = unlock)
+    }
     }
 }

@@ -122,7 +122,8 @@ fun EntriesTab(placeId: String, canManage: Boolean, nav: Nav, pad: PaddingValues
         }
         if (canManage) Box(Modifier.align(Alignment.BottomEnd).padding(16.dp)) {
             ExtendedFloatingActionButton(onClick = { menu = true }, icon = { Icon(Icons.Filled.Add, null) }, text = { Text(stringResource(R.string.add)) },
-                containerColor = MaterialTheme.colorScheme.secondary, contentColor = MaterialTheme.colorScheme.onSecondary, modifier = Modifier.testTag("add_entry"))
+                containerColor = MaterialTheme.colorScheme.secondary, contentColor = MaterialTheme.colorScheme.onSecondary,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(50), modifier = Modifier.testTag("add_entry"))
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(text = { Text(stringResource(R.string.tea_purchase)) }, leadingIcon = { Icon(Icons.Filled.EmojiFoodBeverage, null) },
                     onClick = { menu = false; nav.navigate(Routes.purchase(placeId, bill = "tea")) })

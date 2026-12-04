@@ -1,5 +1,6 @@
 package com.kodawick.messwise.ui.more
 
+import com.kodawick.messwise.ui.common.Gap
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.clickable
@@ -305,7 +306,6 @@ fun PlaceSettingsScreen(placeId: String, nav: Nav, onBack: () -> Unit) {
 fun SettingsScreen(activity: com.kodawick.messwise.MainActivity, nav: Nav, onBack: () -> Unit, onThemeChanged: (String) -> Unit) {
     val ctx = LocalContext.current
     val me = rememberLoad("me", cached = { Graph.repo.meCached() }) { Graph.repo.me() }
-    var theme by remember { mutableStateOf(Graph.prefs.theme) }
     var lang by remember { mutableStateOf(Graph.prefs.language) }
     var lock by remember { mutableStateOf(Graph.prefs.appLock) }
     var notify by remember { mutableStateOf(Graph.prefs.notificationsOn) }
@@ -327,10 +327,6 @@ fun SettingsScreen(activity: com.kodawick.messwise.MainActivity, nav: Nav, onBac
                     lang = it; Graph.prefs.language = it
                     action.run { Graph.repo.profileUpdate(null, it.ifEmpty { "en" }) }
                 })
-            }
-            SectionCard(stringResource(R.string.theme)) {
-                ChoiceRow(listOf("system" to stringResource(R.string.theme_system), "light" to stringResource(R.string.theme_light), "dark" to stringResource(R.string.theme_dark)),
-                    theme, { theme = it; Graph.prefs.theme = it; onThemeChanged(it) })
             }
             SectionCard(stringResource(R.string.privacy_security)) {
                 SwitchRow(stringResource(R.string.app_lock), stringResource(R.string.app_lock_hint), lock) { on ->
@@ -384,8 +380,10 @@ fun AboutScreen(onBack: () -> Unit) {
     AppScreen(stringResource(R.string.about), onBack = onBack) { pad ->
         ScrollColumn(pad) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                BrandMark(84)
-                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                BrandMark(96)
+                Gap(12)
+                com.kodawick.messwise.ui.auth.BrandWordmark(200)
+                Gap(6)
                 SmallLabel(stringResource(R.string.version_x, BuildConfig.VERSION_NAME))
             }
             Text(stringResource(R.string.about_body), style = MaterialTheme.typography.bodyLarge)

@@ -139,7 +139,8 @@ fun PersonalTab(nav: Nav, pad: PaddingValues) {
         }
         ExtendedFloatingActionButton(onClick = { nav.navigate(Routes.personal()) }, icon = { Icon(Icons.Filled.Add, null) },
             text = { Text(stringResource(R.string.add_expense)) }, containerColor = MaterialTheme.colorScheme.secondary,
-            contentColor = MaterialTheme.colorScheme.onSecondary, modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).testTag("add_personal"))
+            contentColor = MaterialTheme.colorScheme.onSecondary, shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).testTag("add_personal"))
     }
 }
 

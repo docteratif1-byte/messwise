@@ -5,6 +5,7 @@ S = {
     # ---------------------------------------------------------------- app and sign-in
     "app_name": ("MessWise", "MessWise"),
     "tagline": ("Shared tea and kitchen bills, worked out fairly", "چائے اور کچن کا مشترکہ حساب، انصاف کے ساتھ"),
+    "brand_tagline": ("Smart Mess. Clear Accounts.", "سمجھدار میس، صاف حساب"),
     "by_kodawick": ("MessWise by KodaWick", "MessWise از KodaWick"),
     "feature_tea": ("Tea Bill by cups: total tea cost ÷ cups made", "کپ کے حساب سے چائے کا بل: کل خرچ ÷ کل کپ"),
     "feature_kitchen": ("Kitchen Bill only for those who share the kitchen", "کچن کا بل صرف ان کا جو کچن شیئر کرتے ہیں"),
@@ -551,10 +552,6 @@ S = {
     "change_name": ("Change name", "نام بدلیں"),
     "language": ("Language", "زبان"),
     "phone_language": ("Phone language", "فون کی زبان"),
-    "theme": ("Theme", "تھیم"),
-    "theme_system": ("Phone setting", "فون کی ترتیب"),
-    "theme_light": ("Light", "روشن"),
-    "theme_dark": ("Dark", "گہرا"),
     "privacy_security": ("Privacy and security", "رازداری اور سیکیورٹی"),
     "app_lock": ("App lock", "ایپ لاک"),
     "app_lock_hint": ("Fingerprint, face or screen lock to open the app", "ایپ کھولنے کے لیے فنگر پرنٹ، چہرہ یا اسکرین لاک"),
@@ -581,7 +578,7 @@ S = {
     "how_paid_works": ("Paying: send the amount with a slip. Only the canteen manager marks a bill paid. Pending bills are visible to everyone.",
                        "ادائیگی: رقم رسید کے ساتھ بھیجیں۔ بل صرف کینٹین مینیجر ادا شدہ لکھتا ہے۔ باقی بل سب کو نظر آتے ہیں۔"),
     "open_source_licences": ("Fonts and licences", "فونٹس اور لائسنس"),
-    "font_licence": ("Urdu: Jameel Noori Nastaleeq and Jameel Noori Nastaleeq Kasheeda, free of charge for Urdu lovers", "اردو: جمیل نوری نستعلیق اور جمیل نوری نستعلیق کشیدہ، اردو سے محبت کرنے والوں کے لیے مفت"),
+    "font_licence": ("Urdu: Jameel Noori Nastaleeq and Jameel Noori Nastaleeq Kasheeda, free of charge for Urdu lovers. English headings: Gelasio; MessWise lettering: Poppins (SIL Open Font License)", "اردو: جمیل نوری نستعلیق اور جمیل نوری نستعلیق کشیدہ، اردو سے محبت کرنے والوں کے لیے مفت۔ انگریزی سرخیاں: Gelasio؛ MessWise کی تحریر: Poppins (SIL Open Font License)"),
 
     # ---------------------------------------------------------------- statuses
     "st_paid": ("Paid", "ادا شدہ"),

@@ -1,5 +1,15 @@
 package com.kodawick.messwise
 
+import com.kodawick.messwise.ui.common.ChoiceRow
+import com.kodawick.messwise.ui.common.TabItem
+import com.kodawick.messwise.ui.common.FloatingTabBar
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material3.IconButton
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
@@ -47,8 +57,23 @@ class FontCheckActivity : AppCompatActivity() {
 
 @androidx.compose.runtime.Composable
 private fun FontCheck() {
-    AppScreen("MSD Mushaf", onBack = null) { pad ->
+    AppScreen("MSD Mushaf", onBack = null,
+        actions = {
+            IconButton(onClick = {}) { Icon(Icons.Filled.SwapHoriz, null) }
+            IconButton(onClick = {}) { Icon(Icons.Filled.Notifications, null) }
+        },
+        bottomBar = {
+            FloatingTabBar(listOf(
+                TabItem("home", R.string.tab_home, Icons.Filled.Home),
+                TabItem("entries", R.string.tab_entries, Icons.AutoMirrored.Filled.ReceiptLong),
+                TabItem("bills", R.string.tab_bills, Icons.Filled.Payments),
+                TabItem("book", R.string.tab_book, Icons.AutoMirrored.Filled.MenuBook),
+                TabItem("more", R.string.tab_more, Icons.Filled.Menu),
+            ), "home") {}
+        },
+    ) { pad ->
         ScrollColumn(pad) {
+            ChoiceRow(listOf("tea" to stringResource(R.string.tea_bill), "kitchen" to stringResource(R.string.kitchen_bill)), "tea", {})
             SectionCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {

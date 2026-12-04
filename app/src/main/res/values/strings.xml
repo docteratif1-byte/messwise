@@ -59,6 +59,7 @@
     <string name="book_empty_body">Note your own expenses here: travel, shopping, mobile load.</string>
     <string name="book_private">Only you can see this book. Managers and the owner cannot.</string>
     <string name="bought_on">Bought on</string>
+    <string name="brand_tagline">Smart Mess. Clear Accounts.</string>
     <string name="budget_hint">Includes your mess bills. Leave empty to remove.</string>
     <string name="budget_left">%1$s left of %2$s</string>
     <string name="by_category">By category</string>
@@ -132,7 +133,7 @@
     <string name="feature_kitchen">Kitchen Bill only for those who share the kitchen</string>
     <string name="feature_private">Your own expense book stays private</string>
     <string name="feature_tea">Tea Bill by cups: total tea cost ÷ cups made</string>
-    <string name="font_licence">Urdu: Jameel Noori Nastaleeq and Jameel Noori Nastaleeq Kasheeda, free of charge for Urdu lovers</string>
+    <string name="font_licence">Urdu: Jameel Noori Nastaleeq and Jameel Noori Nastaleeq Kasheeda, free of charge for Urdu lovers. English headings: Gelasio; MessWise lettering: Poppins (SIL Open Font License)</string>
     <string name="full_name">Full name</string>
     <string name="gallery">Gallery</string>
     <string name="general">General</string>
@@ -517,10 +518,6 @@
     <string name="tea_saved">Tea count saved</string>
     <string name="tea_spent">Tea expenses</string>
     <string name="their_guests">Their guests</string>
-    <string name="theme">Theme</string>
-    <string name="theme_dark">Dark</string>
-    <string name="theme_light">Light</string>
-    <string name="theme_system">Phone setting</string>
     <string name="this_month">This month</string>
     <string name="this_month_so_far">%1$s so far</string>
     <string name="today_title">Today, %1$s</string>
