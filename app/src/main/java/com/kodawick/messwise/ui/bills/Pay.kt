@@ -189,11 +189,9 @@ fun PayAccountCard(a: PayAccount, onQr: (() -> Unit)? = null, onCopyAndOpen: (()
             CopyLine(stringResource(R.string.iban), RaastQr.groupIban(a.iban ?: ""), a.payTo())
             a.number?.let { CopyLine(stringResource(R.string.raast_id), it, it) }
         } else a.number?.let { CopyLine(stringResource(R.string.wallet_number), it, it) }
-        if (onQr != null || onCopyAndOpen != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (onQr != null) SecondaryButton(stringResource(R.string.raast_qr), icon = Icons.Filled.QrCode2, modifier = Modifier.weight(1f), onClick = onQr)
-            if (onCopyAndOpen != null) SecondaryButton(stringResource(R.string.copy_and_open), icon = Icons.AutoMirrored.Filled.OpenInNew,
-                modifier = Modifier.weight(1.3f), onClick = onCopyAndOpen)
-        }
+        // Full-width buttons, one under the other, so the words never squeeze on narrow phones or in Urdu.
+        if (onCopyAndOpen != null) SecondaryButton(stringResource(R.string.copy_and_open), icon = Icons.AutoMirrored.Filled.OpenInNew, onClick = onCopyAndOpen)
+        if (onQr != null) SecondaryButton(stringResource(R.string.raast_qr), icon = Icons.Filled.QrCode2, onClick = onQr)
     }
 }
 
