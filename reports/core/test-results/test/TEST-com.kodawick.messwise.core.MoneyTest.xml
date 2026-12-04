@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.kodawick.messwise.core.MoneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-04T08:35:21.045Z" hostname="ip-10-0-141-32" time="0.079">
+  <properties/>
+  <testcase name="teaExample" classname="com.kodawick.messwise.core.MoneyTest" time="0.046"/>
+  <testcase name="parses" classname="com.kodawick.messwise.core.MoneyTest" time="0.004"/>
+  <testcase name="formats" classname="com.kodawick.messwise.core.MoneyTest" time="0.0"/>
+  <testcase name="roundTripsInput" classname="com.kodawick.messwise.core.MoneyTest" time="0.021"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

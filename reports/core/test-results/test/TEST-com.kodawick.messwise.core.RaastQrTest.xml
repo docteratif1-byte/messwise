@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.kodawick.messwise.core.RaastQrTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-04T08:35:21.130Z" hostname="ip-10-0-141-32" time="0.03">
+  <properties/>
+  <testcase name="mobileNumbers" classname="com.kodawick.messwise.core.RaastQrTest" time="0.002"/>
+  <testcase name="crcMatchesTheStandardCheckValue" classname="com.kodawick.messwise.core.RaastQrTest" time="0.002"/>
+  <testcase name="p2pLayoutLikeBankApps" classname="com.kodawick.messwise.core.RaastQrTest" time="0.024"/>
+  <testcase name="ibanCheckDigits" classname="com.kodawick.messwise.core.RaastQrTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
